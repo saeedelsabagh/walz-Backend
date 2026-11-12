@@ -1,0 +1,13 @@
+target/
+.idea/
+.vscode/
+*.iml
+*.log
+uploads/
+walz-secrets.properties
+.env
+.env.*
+!.env.example
+ADMIN_ACCESS.local.md
+.DS_Store
+Thumbs.db
