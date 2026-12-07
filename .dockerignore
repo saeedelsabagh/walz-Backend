@@ -1,0 +1,6 @@
+.git
+target
+uploads
+.env*
+walz-secrets.properties
+ADMIN_ACCESS.local.md
