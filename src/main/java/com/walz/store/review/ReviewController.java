@@ -5,12 +5,13 @@ import java.util.List;
 @RestController @RequestMapping("/api")
 public class ReviewController {
  private final ReviewRepository repository;
- public ReviewController(ReviewRepository r){repository=r;}
+ private final com.walz.store.push.OrderPushService notifications;
+ public ReviewController(ReviewRepository r,com.walz.store.push.OrderPushService notifications){repository=r;this.notifications=notifications;}
  @GetMapping("/reviews") public List<Review> published(){return repository.findByPublishedTrueOrderByCreatedAtDesc();}
  @PostMapping("/reviews") public Review submit(@Valid @RequestBody ReviewSubmissionRequest request){
   Review review=new Review();review.setCustomerName(request.customerName());review.setGovernorate(request.governorate());
   review.setContent(request.content());review.setRating(request.rating());review.setPublished(false);
-  return repository.save(review);
+  Review saved=repository.save(review);notifications.notifyNewReview(saved);return saved;
  }
  @GetMapping("/admin/reviews") public List<Review> all(){return repository.findAllByOrderByCreatedAtDesc();}
  @PostMapping("/admin/reviews") public Review create(@Valid @RequestBody Review review){review.setPublished(true);return repository.save(review);}

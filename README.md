@@ -33,7 +33,7 @@ mvn test
 mvn package
 ```
 
-22 backend tests passed. Integration tests use isolated H2, not the configured MySQL database. Desktop/mobile Chrome verification also covered key rotation and a complete test order. See SECURITY_REVIEW.md for scope and remaining findings.
+30 backend tests passed. Integration tests use isolated H2, not the configured MySQL database. Desktop/mobile Chrome verification also covered key rotation and a complete test order. See SECURITY_REVIEW.md for scope and remaining findings.
 
 ## Deployment notes
 
@@ -41,4 +41,11 @@ mvn package
 - Current CORS permits localhost and HTTPS vercel.app subdomains. A custom frontend domain requires a reviewed CORS change.
 - Store product uploads on persistent storage; uploads/ is intentionally not committed.
 - Hibernate schema update and SQL logging are currently enabled. Review production database permissions, schema migrations, logging, rate limits, and TLS before public launch.
-- Optional push environment variables: WALZ_PUSH_PUBLIC_KEY, WALZ_PUSH_PRIVATE_KEY, WALZ_PUSH_SUBJECT. Only the public key belongs in frontend VITE_VAPID_PUBLIC_KEY. See PUSH_NOTIFICATIONS.md.
+- Optional push environment variables: WALZ_PUSH_PUBLIC_KEY, WALZ_PUSH_PRIVATE_KEY, WALZ_PUSH_SUBJECT. The frontend now reads the public key from the authenticated push configuration endpoint; no frontend VAPID build value is required. See PUSH_NOTIFICATIONS.md.
+# Current VPS deployment
+
+The matching frontend repository contains `compose.yaml`, the central Caddy
+domain snippet and `README_DEPLOYMENT.md`. It runs this Java 17 backend on
+internal port 8083 with 512 MiB container memory / 256 MiB maximum heap.
+Use its VAPID environment settings with the notification implementation here.
+The separate local host-Nginx deployment folder is the historical layout.

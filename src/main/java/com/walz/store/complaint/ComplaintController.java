@@ -9,11 +9,12 @@ import java.util.List;
 public class ComplaintController {
  private final ComplaintRepository repository;
 
- public ComplaintController(ComplaintRepository repository) { this.repository = repository; }
+ private final com.walz.store.push.OrderPushService notifications;
+ public ComplaintController(ComplaintRepository repository,com.walz.store.push.OrderPushService notifications) { this.repository = repository;this.notifications=notifications; }
 
  @PostMapping("/complaints")
  public Complaint submit(@Valid @RequestBody ComplaintSubmissionRequest request) {
-  return repository.save(new Complaint(request.message().trim()));
+  Complaint saved=repository.save(new Complaint(request.message().trim()));notifications.notifyNewComplaint(saved);return saved;
  }
 
  @GetMapping("/admin/complaints")

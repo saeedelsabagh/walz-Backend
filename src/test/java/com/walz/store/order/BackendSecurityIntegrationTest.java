@@ -31,6 +31,15 @@ class BackendSecurityIntegrationTest {
  @Autowired com.walz.store.admin.AdminCredentialRepository credentials;
  @Autowired com.walz.store.admin.AdminCredentialService credentialService;
 
+ @Test void pushConfigurationAndTestEndpointRemainProtected() throws Exception {
+  mvc.perform(get("/api/admin/push-subscriptions/config")).andExpect(status().isUnauthorized());
+  mvc.perform(post("/api/admin/push-subscriptions/test")).andExpect(status().isUnauthorized());
+  mvc.perform(get("/api/admin/push-subscriptions/config").header("X-Admin-Key","integration-test-only-key"))
+   .andExpect(status().isOk()).andExpect(header().string("Cache-Control","no-store"))
+   .andExpect(jsonPath("$.configured").value(false)).andExpect(jsonPath("$.publicKey").value(""));
+  mvc.perform(post("/api/admin/push-subscriptions/test").header("X-Admin-Key","integration-test-only-key")).andExpect(status().isServiceUnavailable());
+ }
+
  @Test void anonymousUsersCannotReadOrChangeAdminData() throws Exception {
   String[] paths={"/api/admin/products","/api/admin/products/1","/api/admin/products/images",
    "/api/admin/orders","/api/admin/orders/1","/api/admin/orders/1/status",
